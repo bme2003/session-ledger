@@ -11,6 +11,7 @@ This repository currently contains:
 - A FastAPI backend scaffold with database-backed endpoints
 - An initial Alembic migration
 - A CLI for creating projects, sessions, notes, command events, and workspace snapshots
+- A structured handoff export for turning a session into a shareable markdown brief
 - Shell helpers for repo-aware start, resume, note capture, snapshots, and command logging
 - Local development config for Postgres, Redis, and optional Ollama
 
@@ -29,6 +30,7 @@ Instead of only helping write code, Session Ledger focuses on remembering:
 - Ingest terminal commands, notes, and git-related events
 - Capture workspace snapshots so resume summaries can point back to touched files
 - Generate and persist a session summary and next-step recommendations
+- Generate a clean handoff document for resuming work later or sharing context
 - Show a "resume work" view for a repo or branch
 - Support keyword and semantic search across sessions
 
@@ -73,6 +75,7 @@ python3 cli/session_ledger.py command run --session-id <session_id> -- python3 -
 python3 cli/session_ledger.py workspace snapshot-current --project-slug session-ledger
 python3 cli/session_ledger.py session detail --session-id <session_id>
 python3 cli/session_ledger.py resume --project-slug session-ledger --current-repo
+python3 cli/session_ledger.py handoff current --project-slug session-ledger
 python3 cli/session_ledger.py session close --session-id <session_id>
 ```
 

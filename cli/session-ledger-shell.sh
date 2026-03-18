@@ -52,6 +52,18 @@ slresume() {
   slcli resume --project-slug "${project_slug}" --current-repo "$@"
 }
 
+slhandoff() {
+  local project_slug="${1:?usage: slhandoff <project-slug> [repo-path]}"
+  shift
+  if [[ $# -gt 0 && -d "$1" ]]; then
+    local repo_path="$1"
+    shift
+    slcli handoff current --project-slug "${project_slug}" --cwd "${repo_path}" "$@"
+    return
+  fi
+  slcli handoff current --project-slug "${project_slug}" "$@"
+}
+
 slsession() {
   local project_slug="${1:?usage: slsession <project-slug> [repo-path]}"
   shift

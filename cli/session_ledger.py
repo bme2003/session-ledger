@@ -570,6 +570,21 @@ def resume_get_filtered(args: argparse.Namespace) -> None:
     print_json(api_request("GET", f"/resume{suffix}"))
 
 
+def handoff_get(args: argparse.Namespace) -> None:
+    print_json(api_request("GET", f"/sessions/{args.session_id}/handoff"))
+
+
+def handoff_current(args: argparse.Namespace) -> None:
+    _, session, _ = resolve_current_session(
+        project_id=args.project_id,
+        project_slug=args.project_slug,
+        cwd=args.cwd,
+        require_open=True,
+    )
+    assert session is not None
+    print_json(api_request("GET", f"/sessions/{session['id']}/handoff"))
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Session Ledger CLI")
     subparsers = parser.add_subparsers(dest="command_group", required=True)
@@ -717,6 +732,20 @@ def build_parser() -> argparse.ArgumentParser:
     resume_parser.add_argument("--cwd")
     resume_parser.add_argument("--current-repo", action="store_true")
     resume_parser.set_defaults(func=resume_get_filtered)
+
+    handoff_parser = subparsers.add_parser("handoff", help="Generate a session handoff payload")
+    handoff_subparsers = handoff_parser.add_subparsers(dest="handoff_command", required=True)
+    handoff_session_parser = handoff_subparsers.add_parser("session", help="Get handoff for a specific session")
+    handoff_session_parser.add_argument("--session-id", required=True)
+    handoff_session_parser.set_defaults(func=handoff_get)
+    handoff_current_parser = handoff_subparsers.add_parser(
+        "current",
+        help="Get handoff for the current open workspace session",
+    )
+    handoff_current_parser.add_argument("--project-id")
+    handoff_current_parser.add_argument("--project-slug")
+    handoff_current_parser.add_argument("--cwd")
+    handoff_current_parser.set_defaults(func=handoff_current)
 
     return parser
 

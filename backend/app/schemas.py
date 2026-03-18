@@ -129,6 +129,21 @@ class ResumeResponse(BaseModel):
     branch_name: str | None = None
 
 
+class HandoffResponse(BaseModel):
+    session_id: str
+    title: str
+    branch_name: str | None = None
+    goal: str | None = None
+    summary: str
+    latest_note: str | None = None
+    blockers: list[str]
+    recent_files: list[str]
+    recent_commands: list[str]
+    next_steps: list[str]
+    supporting_event_ids: list[str]
+    markdown: str
+
+
 class SessionDetail(SessionSummary):
     events: list[EventSummary]
     latest_summary: StoredSummary | None = None

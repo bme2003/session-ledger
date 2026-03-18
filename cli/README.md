@@ -25,6 +25,7 @@ Current supported actions:
 - run and log a command against the current workspace session
 - fetch the current resume payload
 - capture a workspace snapshot for the current session
+- generate a structured handoff for a session
 
 Example usage:
 
@@ -43,6 +44,7 @@ python3 cli/session_ledger.py command run-current --project-slug session-ledger 
 python3 cli/session_ledger.py workspace snapshot-current --project-slug session-ledger --cwd /home/brodyengland/session-ledger
 python3 cli/session_ledger.py session detail --session-id <session_id>
 python3 cli/session_ledger.py resume --project-slug session-ledger --current-repo --cwd /home/brodyengland/session-ledger
+python3 cli/session_ledger.py handoff current --project-slug session-ledger --cwd /home/brodyengland/session-ledger
 python3 cli/session_ledger.py session close --session-id <session_id>
 ```
 
@@ -60,6 +62,7 @@ That exposes convenience helpers:
 - `slregister <project-slug> [repo-path]`
 - `slstart <project-slug> [repo-path]`
 - `slresume <project-slug> [repo-path]`
+- `slhandoff <project-slug> [repo-path]`
 - `slsession <project-slug> [repo-path]`
 - `slnote <project-slug> [repo-path] --text "..."`
 - `slsnapshot <project-slug> [repo-path]`

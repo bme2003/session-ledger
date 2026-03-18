@@ -21,13 +21,14 @@ from app.repositories import (
 from app.schemas import (
     EventCreate,
     EventSummary,
+    HandoffResponse,
     SessionCloseResponse,
     SessionCreate,
     SessionDetail,
     SessionSummary,
     StoredSummary,
 )
-from app.services import create_event_and_invalidate_resume, ensure_resume_summary
+from app.services import build_handoff, create_event_and_invalidate_resume, ensure_resume_summary
 
 router = APIRouter(tags=["sessions"])
 
@@ -99,6 +100,16 @@ def get_session_detail(session_id: str, db: DbSession) -> SessionDetail:
         events=events,
         latest_summary=latest_summary,
     )
+
+
+@router.get("/sessions/{session_id}/handoff", response_model=HandoffResponse)
+def get_session_handoff(session_id: str, db: DbSession) -> HandoffResponse:
+    session = get_session(db, session_id)
+    if session is None:
+        raise HTTPException(status_code=404, detail="Session not found")
+
+    events = events_for_session(db, session_id)
+    return build_handoff(session, events)
 
 
 @router.post("/sessions/{session_id}/close", response_model=SessionCloseResponse)

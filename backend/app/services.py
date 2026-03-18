@@ -8,7 +8,7 @@ from app.repositories import (
     latest_session,
     latest_summary_for_session,
 )
-from app.schemas import EventCreate, EventSummary, ResumeResponse, StoredSummary
+from app.schemas import EventCreate, EventSummary, HandoffResponse, ResumeResponse, StoredSummary
 
 
 def build_empty_resume() -> ResumeResponse:
@@ -155,6 +155,12 @@ def build_likely_next_steps(
     return steps[:3]
 
 
+def _markdown_list(items: list[str], empty_text: str) -> list[str]:
+    if not items:
+        return [f"- {empty_text}"]
+    return [f"- {item}" for item in items]
+
+
 def synthesize_session_summary(
     title: str,
     branch_name: str | None,
@@ -191,6 +197,45 @@ def synthesize_session_summary(
     return " ".join(summary_parts)
 
 
+def render_handoff_markdown(
+    *,
+    title: str,
+    branch_name: str | None,
+    goal: str | None,
+    summary: str,
+    latest_note: str | None,
+    blockers: list[str],
+    recent_files: list[str],
+    recent_commands: list[str],
+    next_steps: list[str],
+) -> str:
+    lines = [
+        f"# Session Handoff: {title}",
+        "",
+        f"- Branch: {branch_name or 'unknown'}",
+        f"- Goal: {goal or 'None recorded'}",
+        "",
+        "## Summary",
+        summary,
+        "",
+        "## Latest Note",
+        latest_note or "No note recorded yet.",
+        "",
+        "## Recent Files",
+        *_markdown_list(recent_files, "No files captured yet."),
+        "",
+        "## Recent Commands",
+        *_markdown_list(recent_commands, "No commands captured yet."),
+        "",
+        "## Blockers",
+        *_markdown_list(blockers, "No blockers captured."),
+        "",
+        "## Next Steps",
+        *_markdown_list(next_steps, "No next steps suggested."),
+    ]
+    return "\n".join(lines)
+
+
 def ensure_resume_summary(
     db: Session,
     session_id: str,
@@ -219,6 +264,50 @@ def create_event_and_invalidate_resume(db: Session, payload: EventCreate) -> Eve
     event = create_event(db, payload)
     delete_summaries_for_session(db, payload.session_id, summary_type="resume")
     return EventSummary.model_validate(event)
+
+
+def build_handoff(session: object, events: list[object]) -> HandoffResponse:
+    summary = synthesize_session_summary(
+        getattr(session, "title", "Untitled session"),
+        getattr(session, "branch_name", None),
+        events,
+        goal=getattr(session, "goal", None),
+    )
+    latest_note = _latest_note(events)
+    blockers = _blockers(events)
+    recent_files = _recent_files(events)
+    recent_commands = _recent_commands(events)
+    next_steps = build_likely_next_steps(
+        branch_name=getattr(session, "branch_name", None),
+        goal=getattr(session, "goal", None),
+        events=events,
+    )
+    supporting_event_ids = [getattr(event, "id", "") for event in events[-5:] if getattr(event, "id", "")]
+    markdown = render_handoff_markdown(
+        title=getattr(session, "title", "Untitled session"),
+        branch_name=getattr(session, "branch_name", None),
+        goal=getattr(session, "goal", None),
+        summary=summary,
+        latest_note=latest_note,
+        blockers=blockers,
+        recent_files=recent_files,
+        recent_commands=recent_commands,
+        next_steps=next_steps,
+    )
+    return HandoffResponse(
+        session_id=getattr(session, "id"),
+        title=getattr(session, "title"),
+        branch_name=getattr(session, "branch_name", None),
+        goal=getattr(session, "goal", None),
+        summary=summary,
+        latest_note=latest_note,
+        blockers=blockers,
+        recent_files=recent_files,
+        recent_commands=recent_commands,
+        next_steps=next_steps,
+        supporting_event_ids=supporting_event_ids,
+        markdown=markdown,
+    )
 
 
 def build_resume(
